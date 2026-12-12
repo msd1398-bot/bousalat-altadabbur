@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { Home, BookOpen, Heart, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import ShareButton from './ShareButton';
 
 export default function NavigationBar() {
   const { theme, toggleTheme } = useTheme();
@@ -18,6 +19,7 @@ export default function NavigationBar() {
             >
               {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
             </button>
+            <ShareButton />
           </div>
 
           <div className="flex gap-2 sm:gap-4 md:gap-8">
