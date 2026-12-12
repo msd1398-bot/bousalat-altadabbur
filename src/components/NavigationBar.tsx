@@ -1,9 +1,36 @@
+import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, BookOpen, Heart, Moon, Sun } from 'lucide-react';
+import { Home, BookOpen, Heart, Moon, Sun, Share2, Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+
+const SHARE_TITLE = 'بوصلة التدبّر';
+const SHARE_TEXT = 'بوصلة التدبّر — رفيقك في رحلة التدبّر والتأمل: أذكار، أحاديث صحيحة، فرائد قرآنية، ومواقيت الصلاة';
 
 export default function NavigationBar() {
   const { theme, toggleTheme } = useTheme();
+  const [copied, setCopied] = useState(false);
+
+  const handleShareApp = async () => {
+    // Always share the home page, not the current sub-route
+    const url = window.location.origin + '/';
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url });
+        return;
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${SHARE_TEXT}\n${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error('Failed to copy:', error);
+    }
+  };
 
   return (
     <nav className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm shadow-lg border-b-4 border-yellow-600 dark:border-yellow-500 relative">
@@ -17,6 +44,22 @@ export default function NavigationBar() {
               aria-label="تبديل الوضع"
             >
               {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            </button>
+            <button
+              onClick={handleShareApp}
+              className="relative p-2 rounded-lg bg-green-800 hover:bg-green-700 text-white transition-all duration-300 shadow-lg hover:scale-105"
+              aria-label="مشاركة التطبيق"
+              title="مشاركة التطبيق"
+            >
+              {copied ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
+              {copied && (
+                <span
+                  role="status"
+                  className="absolute top-full mt-2 right-0 whitespace-nowrap rounded-md bg-gray-900 text-white text-xs px-2 py-1 shadow-lg"
+                >
+                  تم نسخ الرابط
+                </span>
+              )}
             </button>
           </div>
 
